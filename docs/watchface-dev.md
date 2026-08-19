@@ -48,6 +48,20 @@ const px = (v) => Math.round(v * sx);   // positions AND text_size
 const py = (v) => Math.round(v * sy);
 ```
 
+### Mind the curved / cut panel edges
+
+On a round face, the LCD panels have **rounded corners and diagonal cuts**, so
+text whose *bounding box* fits can still be **clipped by the panel outline** —
+typically at the **bottom corners** and a **diagonal top-left cut**. Symptoms
+seen on-device: the left of a bottom-left label sliced off, a right-side readout
+clipped at the curved bottom-right, or content looking "not centered" because a
+diagonal cut eats one side.
+
+Fix: don't trust the panel's bounding rectangle — **measure the lit panel's
+left/right extent per row** (scan `background.png` for the panel colour at the
+element's y) and inset content a few px from the *measured* edge. Center text on
+the panel's overall centre (accounting for the cut), not the raw box centre.
+
 ## LCD fonts (authentic Casio/digital look)
 
 Use the **DSEG** family (SIL OFL, free): `DSEG7` = 7-segment **digits**,

@@ -85,3 +85,22 @@ appeared. If a QR / code / "waiting" prompt shows up:
   highlighted item by writing an escape sequence to the control file
   (`\u001b[B` = Down, then a newline), but prefer `-t "<Display Name>"` to avoid
   the menu entirely.
+
+## Connection stability (the flaky parts)
+
+- **Keep the watch AWAKE during `install`.** The package transfers over BLE; if
+  the watch sleeps mid-transfer the install **hangs indefinitely** at
+  `Start install watchface` (the device goes silent, sometimes with
+  `close error not find <appId>`). Wake the watch and keep it active for the
+  ~90s transfer.
+- **The Zepp app disconnects after idle.** After a gap, `connect` reports
+  `No connectable online App or Simulator`. A human must reopen the Zepp app /
+  re-enable its bridge connection, then `connect` again. A **stalled install can
+  itself drop** the app connection.
+- **A build error can crash the whole bridge.** e.g. `ENOTEMPTY` while removing
+  `dist\<target>-ZPS-…` → `Build package error, the package name is undefined` →
+  `[bridge exited code=1]`. Recover: stop the driver **and** bridge `node`
+  processes by PID, delete `dist\*` (a stale/locked build dir is the cause),
+  restart the driver, `connect`, and re-`install`.
+- **When the bridge gets flaky, fall back to the QR:** `zeus preview -t "<Device>"`
+  pushes through the Zepp **cloud** — no live BLE bridge to babysit.
