@@ -62,6 +62,15 @@ left/right extent per row** (scan `background.png` for the panel colour at the
 element's y) and inset content a few px from the *measured* edge. Center text on
 the panel's overall centre (accounting for the cut), not the raw box centre.
 
+To judge whether the **whole face** is centered in the round screen, measure its
+content extent at the **4 cardinal points** (top/bottom/left/right centre, where
+the circle is full width/height) — NOT edge crops in the curved regions. Those
+curved-region crops include the masked corner *outside* the display circle, so a
+perfectly centered face can look like it has "extra black on the right/bottom"
+when that black is just the round mask + the design's own dark areas. A
+wider-than-tall face fills the circle's width (tiny L/R margin) but keeps a
+larger top/bottom margin that you can't reclaim without clipping edge labels.
+
 ## LCD fonts (authentic Casio/digital look)
 
 Use the **DSEG** family (SIL OFL, free): `DSEG7` = 7-segment **digits**,
