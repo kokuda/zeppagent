@@ -1,4 +1,9 @@
-# Deploying a Zepp OS watchface
+# Deploying a Zepp OS watchface or app
+
+> The `zeus` build/preview/bridge flow is the **same for a watchface and an app**
+> (`appType: "app"`) — the commands, timing, and target-by-display-name rules all
+> apply to both. App-only differences (the `app-side.zip` artifact, store
+> publishing) are called out below and in [`app-dev.md`](app-dev.md).
 
 ## `zeus` CLI at a glance
 
@@ -75,3 +80,25 @@ device.zip → app.bin, app.json, page/index.bin, assets/ (background.png,
 ```
 
 Custom `.ttf` fonts are bundled as-is under `assets/fonts/`.
+
+- **Watchface vs app:** a **watchface** `.zpk` has essentially just the
+  `device.zip`. An **app** (`appType: "app"`) additionally contains an
+  **`app-side.zip`** — the compiled **phone-side service** that does the app's
+  networking (see [`app-dev.md`](app-dev.md)).
+
+## Publishing an app (not just side-loading)
+
+The `.zab` from `zeus build` **is the production package**, not a debug build.
+There are two ways to get it onto a device:
+
+- **Developer mode (what bridge/preview do):** `zeus dev` / bridge `install` /
+  `preview` QR push the build to *your* paired watch for testing. Requires the
+  watch to stay in developer mode.
+- **Zepp store (official install for anyone):** submit the `.zab` in the **Zepp
+  Developer Console** (`console.zepp.com`) → fill in country, category, supported
+  devices (auto-detected from the `.zab`), icon, description, **privacy policy**,
+  and permissions → submit for review. After approval it installs from the store
+  with no developer mode. **Bump `app.json` `version.code`/`name` before each
+  submission** (duplicate versions are rejected). *(Per Zepp docs
+  <https://docs.zepp.com/docs/distribute/> — the console/review flow was read from
+  the docs, not personally exercised here.)*

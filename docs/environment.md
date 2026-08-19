@@ -11,6 +11,20 @@ Quirks of the dev environment that repeatedly matter when automating Zepp OS wor
 | **git** | ⚠️ installed but often **not on PATH** | Find it at `C:\Program Files\Git\cmd\git.exe`. Call it by full path, or add to PATH. |
 | **zeus** | ✅ on PATH | See [`deployment.md`](deployment.md). Some subcommands are interactive. |
 
+## npm registry can be TLS-blocked — use a mirror
+
+In this environment the default npm registry was **TLS-blocked**, so
+`npm install` (needed for `@zeppos/zml`, `@zeppos/device-types`, etc.) failed.
+A working mirror:
+
+```powershell
+npm config set registry https://mirrors.cloud.tencent.com/npm/
+npm install
+```
+
+`zeus build` bundles whatever is in `node_modules`, so getting deps installed via
+the mirror is enough — no per-project registry pinning was needed.
+
 ## Image processing without Python — use GDI+ (PowerShell + System.Drawing)
 
 `System.Drawing` (GDI+) is reliably available and covers most watchface asset
@@ -31,6 +45,12 @@ Recipes proven useful:
   DSEG fonts expose families `"DSEG7 Classic"`, `"DSEG14 Classic"`, `"DSEG Weather"`.
 - **Transparent hand images**: draw a rounded-cap line on a `Bitmap` cleared to
   `Color.Transparent`, save as PNG.
+- **App/watchface icon**: draw onto a square `Bitmap` (the default `icon.png` was
+  **248×248**, `Format32bppArgb`) — e.g. a filled circle background + a themed
+  shape. A water-droplet icon was built with a teardrop `GraphicsPath` (two
+  Béziers + a bottom `AddArc`) filled with a `LinearGradientBrush`, plus a small
+  translucent ellipse highlight. Write the same file to every `assets/common.<shape>/`
+  folder (`common.r` and `common.s`).
 - **Render a scannable QR from terminal block-art**: `zeus preview` prints the QR
   as half-block characters (`█ ▀ ▄`). Each char = 2 vertical modules
   (`█`=both, `▀`=top, `▄`=bottom, space=none). Reconstruct the module matrix and

@@ -9,7 +9,9 @@ The value is in facts that are **actually verified**, so keep the bar high.
    fact. Mark anything unconfirmed as *unverified / hypothesis*.
 2. Put it in the **right place**:
    - A CLI/deploy behavior → `docs/deployment.md` or `docs/zeus-bridge.md`
-   - Device-code/API/UI behavior → `docs/watchface-dev.md`
+   - **Watchface** device-code/API/UI behavior → `docs/watchface-dev.md`
+   - **App** (`appType: "app"`) device-code/API/UI, networking, or settings →
+     `docs/app-dev.md`
    - Env/tooling quirk → `docs/environment.md`
    - A repeatable procedure → a `skills/<name>/SKILL.md`
    - A reusable sub-agent job → an `agents/<name>.md`
@@ -26,5 +28,10 @@ The value is in facts that are **actually verified**, so keep the bar high.
 
 ## Provenance
 Initial content distilled from building and deploying a Casio-style world-time
-watchface on an **Amazfit Active 3 Premium** (Zepp OS 4.x, 466×466) with the
-`zeus` toolchain on Windows.
+**watchface** on an **Amazfit Active 3 Premium** (Zepp OS 4.x, 466×466) with the
+`zeus` toolchain on Windows. The **app** notes (`docs/app-dev.md`, the
+`build-zepp-app` and `zepp-app-networking-settings` skills) were added from
+building and deploying the "Water Monitor" data-display **app** (`appType: "app"`)
+on the same device — a `Page()` UI with a phone-side networking service, a Zepp-app
+settings page for credentials, a vertical swiper of `GRADKIENT_POLYLINE` charts,
+and lazy-load/caching.
