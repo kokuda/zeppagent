@@ -1,0 +1,14 @@
+# Scratch / working dirs used by the bridge driver and image tooling
+_investigate/
+*.log
+
+# Bridge screenshots
+screenShot.png
+*.screenshot.png
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
