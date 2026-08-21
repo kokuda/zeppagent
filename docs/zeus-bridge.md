@@ -24,6 +24,25 @@ exit                 Quit
   `install` **rebuilds from source**, so it picks up your latest code.
 - `screenshot` writes to `C:\Users\<user>\Desktop\screenShot.png` (overwritten).
 
+### The bridge also drives the **simulator**
+
+`connect` will pick a running **simulator** as its debug client
+(`[ℹ] successfully connected to Simulator.`), and `screenshot` then captures the
+**simulator** framebuffer to the same `Desktop\screenShot.png`. This is the
+reliable way to read a simulator's on-screen state from automation. Caveats
+observed (Windows, Zepp OS 4.x):
+
+- **`zeus dev` and the bridge both want the simulator connection** — stop the
+  `zeus dev` watcher before `connect`, or the bridge can't attach. Typical loop:
+  `zeus dev -t "<Device>"` to load the sim → kill it → bridge `connect` +
+  `screenshot`.
+- **Bridge `install` to the simulator FAILED here** (`[ℹ] install failed`) — load
+  the sim with `zeus dev` instead, then use the bridge only to `screenshot`.
+- **Device-side `console.log` is NOT in the bridge log for the simulator
+  either** (same as real devices — only side-service logs appear). To read
+  device values from the sim, use an **on-screen overlay + screenshot**, not
+  logs.
+
 ## Driving it: persistent driver + control file + log file
 
 There is no tool to write to a running process's stdin, so run a small **Node

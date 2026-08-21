@@ -71,6 +71,21 @@ Recipes proven useful:
 - **Pasted chat images** (if a user pastes a screenshot) tend to appear under
   `%TEMP%\copilot-image-*.png`.
 
+## `zeus` rewrites `.gitignore` on build/dev
+
+Running `zeus` (observed with `zeus dev` / build) **overwrites the project's
+`.gitignore` with its own template** — it **adds `package-lock.json`** and
+**drops custom entries** (e.g. a scratch `_investigate/` dir). This shows up as
+an unexpected ` M .gitignore` after every deploy, and can wrongly ignore
+`package-lock.json` or un-ignore your scratch dirs.
+
+- After a `zeus` run, expect `.gitignore` to be modified; **revert it** if you
+  keep custom entries: `& 'C:\Program Files\Git\cmd\git.exe' checkout -- .gitignore`.
+- **Never stage/commit `.gitignore`** as part of a code change unless you
+  actually intend the zeus-template version.
+- If a subagent commits after a deploy, tell it explicitly to leave `.gitignore`
+  alone and revert it before committing.
+
 ## Phone/app dependency
 
 `zeus bridge connect` connects through the **Zepp app on the paired phone**

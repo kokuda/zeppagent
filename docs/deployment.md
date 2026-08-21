@@ -102,3 +102,40 @@ There are two ways to get it onto a device:
   submission** (duplicate versions are rejected). *(Per Zepp docs
   <https://docs.zepp.com/docs/distribute/> — the console/review flow was read from
   the docs, not personally exercised here.)*
+
+## Method 3 — Simulator (`zeus dev`)
+
+`zeus dev -t "<Display Device Name>"` connects to the **running Zepp OS
+simulator** (`http://127.0.0.1:7650`), builds, side-loads, and then **watches**
+for source changes and hot-reloads. Check `zeus status` first — it prints
+`simulator connect status: connected` and the host/port when a simulator is up.
+
+Gotchas learned here (Windows, Zepp OS 4.x sim, Active 3 Premium project):
+
+- **The simulator loads your build only when the `-t` target's device source
+  matches the device the simulator is emulating.** `-t` picks which per-device
+  `.zpk` is built (the log prints `device sources: …`). If those sources don't
+  match the simulator's selected device, the simulator **silently shows its own
+  stock/default watchface** (the Biocharge/HRV face) — **no error** is printed;
+  `zeus dev` still says `refreshing simulator`. Fix: pass the `-t` name of the
+  device the simulator is actually emulating (e.g. `-t "Amazfit T-Rex 3 Pro (44mm)"`
+  built sources `10682624/…25/…27`, which that profile then loaded).
+- **The simulator's device *label* can misreport its runtime profile.** A
+  simulator whose UI claimed **"Amazfit Active 3 Premium"** actually returned
+  `getDeviceInfo()` = **width 480, height 480, deviceSource 10813699,
+  deviceName "Amazfit Active Max"**. Since a watchface scales off
+  `getDeviceInfo()` width/height, a wrong profile silently yields the wrong
+  layout. **Trust `getDeviceInfo()`, not the label** — confirm with a temporary
+  on-screen overlay printing `width/height/deviceSource/deviceName` +
+  `screenshot` (see [`../skills/debug-zepp-on-device`](../skills/debug-zepp-on-device/SKILL.md)),
+  not the simulator's device menu.
+- **466×466 round stand-in.** For a 466×466 device (e.g. Active 3 Premium,
+  sources `10944768/…`), the **T-Rex 3 Pro (44mm)** profile (`10682624`) reports
+  a genuine **466×466** and reproduces the layout faithfully — a usable
+  substitute when the intended profile misreports its size. Any real 466×466
+  round profile works; only `getDeviceInfo()` width/height + round shape matter
+  to the layout, not the model/keyNumber.
+- **Simulator is not authoritative for the on-hardware panel offset.** It renders
+  the framebuffer honestly, so a face that applies a real-device centring nudge
+  will look *shifted* in the sim even when the device is correct. Judge centring
+  from a real-watch screenshot; use the sim for logic/content and layout *scale*.
