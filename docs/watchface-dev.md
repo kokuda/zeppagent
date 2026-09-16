@@ -192,6 +192,14 @@ alternative if you'd rather the OS drive the hands from system time.)
   44mm profile was manually tested through a three-city cycle. Both image
   properties must be provided together per the
   [BUTTON reference](https://docs.zepp.com/docs/reference/device-app-api/newAPI/ui/widget/BUTTON/).
+- **Curved lettering:** the TEXT reference documents `start_angle`,
+  `end_angle`, `radius` and `mode`. In simulator 2.1.2 with the T-Rex 3 Pro
+  44mm profile, a TEXT with a circular bounding box, `start_angle: 0`,
+  `end_angle: 180`, `radius: 66` and `mode: 1` still rendered straight.
+  Do not assume those documented parameters work on that firmware. Individual
+  square glyph PNGs in IMG widgets, positioned and rotated using `prop.MORE`,
+  did render a curved, changing label correctly. Keep ink within a circle
+  inside each square canvas to avoid the same rotation clipping as hands.
 - Template literals, `Math`, `Date`, `isNaN` are available and work on-device.
 - Be cautious with less-common globals; guard numeric validity with `v >= 0`
   (also excludes `NaN`) rather than reaching for `isFinite`.
