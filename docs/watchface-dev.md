@@ -37,6 +37,26 @@ of sync with the widgets and keeps the widget code small.
 
 ## Layout scaling
 
+### Source image dimensions are not necessarily runtime dimensions
+
+With a common round asset set targeting 480/466/454, Zeus 1.9.3 used a 480px
+asset design width. A 466px source background became **452px** on the 466px
+target, and 24px source glyphs became **23px**. The resizer uses
+`floor(imageWidth * targetWidth / designWidth)` for these assets. Confirm the
+effective design width and packaged image dimensions; do not assume that a
+466px source PNG stays 466px just because the target is 466px.
+
+Widget positions and image pixels are separate coordinate systems. To align
+an overlay to a point within a bitmap, scale the point by the **packaged image
+size / source image size**, then add the image widget's origin. Use the
+packaged glyph canvas for rotation pivots too. Applying only a whole-face
+nudge to source pixels produced curved text outside the lower-right LCD even
+though source-mask tests passed. Corrected scaling and a fixed-radius arc were
+verified with simulator screenshots; the existing background was not reframed.
+
+The converted image header can contain a padded row width (for example 464
+for a 452px image); distinguish storage padding from logical image dimensions.
+
 Measure every coordinate in a **base resolution** (e.g. 466) and scale to the
 actual device via `getDeviceInfo()`:
 
