@@ -105,6 +105,25 @@ There are two ways to get it onto a device:
 
 ## Method 3 — Simulator (`zeus dev`)
 
+### Host-only JavaScript in the project tree
+
+The portable CLI at `C:\dev\tools\zeus` was observed scanning host-only
+`tools\*.test.js` while building a watchface (2026-09-16). A root build failed
+with Rollup `Could not resolve "./measure-background"` from a Node test even
+though that test was not imported by any watchface module. The assembler's
+file collection uses broad globs; `.gitignore` is not a packaging exclusion.
+
+For validation, create a runtime-only staging directory inside the project,
+copy `app.js`, `app.json`, package files and the runtime directories
+(`assets`, `page`, `setting`, `utils`, installed `node_modules`, plus any other
+runtime modules the project uses), and run `zeus build` / `zeus dev` there.
+Byte-compare staged inputs against the final sources before relying on the
+result. Do not delete development tools or change runtime imports to avoid
+the bundler. Keep staging outputs out of git. This also isolates build/dev
+artifacts from unrelated work.
+
+### Connecting and selecting a profile
+
 `zeus dev -t "<Display Device Name>"` connects to the **running Zepp OS
 simulator** (`http://127.0.0.1:7650`), builds, side-loads, and then **watches**
 for source changes and hot-reloads. Check `zeus status` first — it prints
