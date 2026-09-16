@@ -148,6 +148,19 @@ alternative if you'd rather the OS drive the hands from system time.)
 
 ## Sensors
 
+- **World Clock (documented API 3.0+):**
+  [`WorldClock`](https://docs.zepp.com/docs/reference/device-app-api/newAPI/sensor/WorldClock/)
+  exposes `getCount()`, `getInfo(index)` and `destroy()`. Each city's record
+  includes `city`, `cityCode`, `hour`, `minute`, `timeZoneHour` and
+  `timeZoneMinute`. Prefer reported hours/minutes instead of deriving offsets
+  or DST yourself; destroy the sensor when the face is destroyed. The reference
+  page lists no permission code.
+  - Simulator observation (2.1.2, T-Rex 3 Pro 44mm profile v1.0.0):
+    `new WorldClock()` throws `Error: sensor[29] create error`. Its Sensor tab
+    exposes heart rate, calories and steps, not a World Clock editor. This
+    does **not** establish real-watch availability or behavior. Validate city
+    synchronization on hardware; simulated records can test rendering/selection
+    but must remain outside the production runtime.
 - **Weather:** `import { Weather } from "@zos/sensor"` →
   `new Weather().getForecast().forecastData.data[0]` has `.high`, `.low`, `.index`.
 - **Battery:** `import { Battery } from "@zos/sensor"` →
@@ -162,6 +175,23 @@ alternative if you'd rather the OS drive the hands from system time.)
 
 ## Runtime caveats (QuickJS)
 
+- **WatchFace callback state:** in the T-Rex 3 Pro 44mm simulator, assigning
+  a new object to a top-level field in `onInit` left that field at its declared
+  `null` value inside a later method. Mutating a shared nested state object
+  instead preserved selection and label updates across callbacks. Keep
+  callback-shared state in such an object, like the usual `w: {}` widget map;
+  reset its contents in the lifecycle and test with separate callback receivers.
+  This is a simulator observation, not a claim about every firmware's internals.
+- **Scrolling text (documented):** `hmUI.text_style.NONE` scrolls overflow;
+  avoid setting the same text each second, which can restart scrolling. Use
+  the system font for localized city names rather than a digits-only font.
+  See the [TEXT reference](https://docs.zepp.com/docs/reference/device-app-api/newAPI/ui/widget/TEXT/).
+- **Invisible touch target (simulator-verified):** a `BUTTON` with the same
+  fully transparent PNG for both `normal_src` and `press_src` leaves underlying
+  hands/text visible and receives ordinary clicks in a watchface. The T-Rex 3 Pro
+  44mm profile was manually tested through a three-city cycle. Both image
+  properties must be provided together per the
+  [BUTTON reference](https://docs.zepp.com/docs/reference/device-app-api/newAPI/ui/widget/BUTTON/).
 - Template literals, `Math`, `Date`, `isNaN` are available and work on-device.
 - Be cautious with less-common globals; guard numeric validity with `v >= 0`
   (also excludes `NaN`) rather than reaching for `isFinite`.
