@@ -175,6 +175,27 @@ alternative if you'd rather the OS drive the hands from system time.)
   `timeZoneMinute`. Prefer reported hours/minutes instead of deriving offsets
   or DST yourself; destroy the sensor when the face is destroyed. The reference
   page lists no permission code.
+  - Active 3 Premium hardware observation (2026-09-16; firmware version not
+    captured): construction and `getCount()` work (six configured cities),
+    but `getInfo(0)` throws `TypeError: not a function`. On-device function
+    introspection showed `getInfo(e=0){return
+    this.instance.getWorldClockCountInfo(e)}`. The underlying `instance`
+    exposes `getWorldClockInfo`, while `getWorldClockCountInfo` is undefined.
+    Calling `instance.getWorldClockInfo(0)` returned a valid record:
+    `{"city":"Vancouver","timeZoneHour":-7,"timeZoneMinute":0,"hour":15,"minute":23,"cityCode":"YVR"}`.
+    The [legacy WORLD_CLOCK documentation](https://docs.zepp.com/docs/watchface/api/hmSensor/sensorId/WORLD_CLOCK/)
+    has the same naming inconsistency: its heading says
+    `getWorldClockCountInfo`, but its example calls `getWorldClockInfo`.
+    A narrowly detected workaround can call `sensor.instance.getWorldClockInfo(index)`
+    when that function exists and `getWorldClockCountInfo` does not; otherwise
+    keep the public `sensor.getInfo(index)` path. `instance` is an implementation
+    detail, so feature-detect it, preserve the native receiver, and validate
+    returned data. Do not catch arbitrary errors and turn them into empty lists.
+    Keep the wrapper's normal `getCount()` and `destroy()` lifecycle.
+    The production workaround was then verified on the watch: tapping cycled
+    cities, the user confirmed times against the World Clock app, and screenshots
+    showed New York and London with different analog hours while local digital
+    seconds advanced. DST transitions were not tested.
   - Simulator observation (2.1.2, T-Rex 3 Pro 44mm profile v1.0.0):
     `new WorldClock()` throws `Error: sensor[29] create error`. Its Sensor tab
     exposes heart rate, calories and steps, not a World Clock editor. This
