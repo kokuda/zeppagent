@@ -175,6 +175,25 @@ alternative if you'd rather the OS drive the hands from system time.)
   `timeZoneMinute`. Prefer reported hours/minutes instead of deriving offsets
   or DST yourself; destroy the sensor when the face is destroyed. The reference
   page lists no permission code.
+  - **Configured clocks are not the selectable-city catalogue.** The official
+    [API source](https://github.com/zepp-health/zeppos-docs/blob/c08725b2cfa3398d9e4da9379a2d83abaf3475a6/docs/reference/device-app-api/newAPI/sensor/WorldClock.mdx#L12-L37)
+    explicitly limits both reads to configured clocks and gives San Francisco
+    / `SFO` as an example, not a complete code list or an IATA-code guarantee.
+    Public-source research on 2026-09-17 found no verified complete stock Zepp
+    picker catalogue for Active 3 Premium. This is a search limitation, not
+    proof that no such source exists.
+    Gadgetbridge's public
+    [Zepp OS synchronization implementation](https://codeberg.org/Freeyourgadget/Gadgetbridge/src/commit/d76fd6916f72b93f01570a51de45a0d39072d60a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/huami/zeppos/services/ZeppOsWorldClocksService.java#L102-L125)
+    sends phone-provided code and label separately. Its
+    [editor](https://codeberg.org/Freeyourgadget/Gadgetbridge/src/commit/d76fd6916f72b93f01570a51de45a0d39072d60a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/activities/WorldClockDetails.java#L87-L100)
+    uses Java timezone IDs, not an extracted stock Zepp city list; do not use
+    it to claim complete stock-picker coverage or arbitrary-code support on a
+    particular watch. For a compact catalogue-based lookup, obtain a lawfully
+    sourced picker inventory and actual code/name pairs, pin app version,
+    platform, locale/region and firmware, verify its loading path and
+    redistribution rights, then test every row. Version/locale stability and a
+    firmware whitelist remain unverified. Configured-clock batches alone
+    cannot establish a complete inventory.
   - Active 3 Premium hardware observation (2026-09-16; firmware version not
     captured): construction and `getCount()` work (six configured cities),
     but `getInfo(0)` throws `TypeError: not a function`. On-device function
