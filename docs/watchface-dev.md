@@ -168,6 +168,13 @@ alternative if you'd rather the OS drive the hands from system time.)
 
 ## Sensors
 
+- **System time format:** import `getTimeFormat` and `TIME_FORMAT_24` from
+  `@zos/settings` (API level 2.1+) to follow the watch's **Watch Face and
+  Time** 12/24-hour preference. `getTimeFormat()` returns the numeric hour
+  format constant; it is preferable to duplicating a phone-app setting in a
+  watchface. The documented reference is
+  [`getTimeFormat`](https://docs.zepp.com/docs/reference/device-app-api/newAPI/settings/getTimeFormat/).
+
 - **World Clock (documented API 3.0+):**
   [`WorldClock`](https://docs.zepp.com/docs/reference/device-app-api/newAPI/sensor/WorldClock/)
   exposes `getCount()`, `getInfo(index)` and `destroy()`. Each city's record
